@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-filter me-2"></i>Select Class</h6></div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Course</label>
+                        <select name="course" class="form-select" onchange="this.form.submit()">
+                            <option value="">Select Course</option>
+                            {% for c in courses %}<option value="{{ c.id }}" {% if selected_course == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Subject</label>
+                        <select name="subject" class="form-select" onchange="this.form.submit()">
+                            <option value="">Select Subject</option>
+                            {% for s in subjects %}<option value="{{ s.id }}" {% if selected_subject == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        {% if students %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-users me-2"></i>Mark Attendance ({{ students.count }} Students)</h6>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="markAll(true)" class="btn btn-success btn-sm">All Present</button>
+                    <button type="button" onclick="markAll(false)" class="btn btn-danger btn-sm">All Absent</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'mark_attendance' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="subject" value="{{ selected_subject }}">
+                    <input type="hidden" name="date" value="{{ today }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Date</label>
+                        <input type="date" name="date" class="form-control" value="{{ today }}">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Roll No</th><th>Student Name</th><th class="text-center">Present</th></tr></thead>
+                            <tbody>
+                                {% for s in students %}
+                                <tr>
+                                    <td><input type="hidden" name="student_ids" value="{{ s.id }}">
+                                        <span class="badge bg-light text-dark">{{ s.roll_number }}</span>
+                                    </td>
+                                    <td>{{ s.get_full_name }}</td>
+                                    <td class="text-center">
+                                        <div class="form-check form-switch d-flex justify-content-center">
+                                            <input class="form-check-input attendance-check" type="checkbox" name="present_ids" value="{{ s.id }}" checked style="width:2.5em;height:1.3em;">
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save me-1"></i>Save Attendance</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5 text-muted">
+                <i class="fas fa-users fa-3x d-block mb-3"></i>
+                <p>Select a course and subject to mark attendance.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function markAll(present) {
+    document.querySelectorAll('.attendance-check').forEach(cb => cb.checked = present);
+}
+</script>
+{% endblock %}
+{% endblock %}

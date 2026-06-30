@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}Fee Management{% endblock %}
+{% block page_title %}Fee Management{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 justify-content-end mb-3">
+    <a href="{% url 'fee_structure_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-list me-1"></i>Fee Structures</a>
+    <a href="{% url 'fee_add' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Fee Record</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between">
+                <div><small style="opacity:.7;">Total Fee Due</small><h2>₹{{ total_due|floatformat:0 }}</h2></div>
+                <i class="fas fa-rupee-sign fa-2x" style="opacity:.2;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between">
+                <div><small style="opacity:.7;">Collected</small><h2>₹{{ total_collected|floatformat:0 }}</h2></div>
+                <i class="fas fa-check-circle fa-2x" style="opacity:.2;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card danger">
+            <div class="d-flex justify-content-between">
+                <div><small style="opacity:.7;">Balance</small><h2>₹{% widthratio total_due|add:"0" 1 1 as x %}{{ total_due|add:"-"|add:total_collected|floatformat:0 }}</h2></div>
+                <i class="fas fa-exclamation-circle fa-2x" style="opacity:.2;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-rupee-sign me-2 text-danger"></i>Fee Records</h6>
+        <div class="d-flex gap-2">
+            {% comment %}Filter buttons below{% endcomment %}
+            <a href="?status=pending" class="btn btn-xs {% if status_filter == 'pending' %}btn-danger{% else %}btn-outline-danger{% endif %}">Pending</a>
+            <a href="?status=paid" class="btn btn-xs {% if status_filter == 'paid' %}btn-success{% else %}btn-outline-success{% endif %}">Paid</a>
+            <a href="?status=partial" class="btn btn-xs {% if status_filter == 'partial' %}btn-warning{% else %}btn-outline-warning{% endif %}">Partial</a>
+            <a href="?" class="btn btn-xs btn-outline-secondary">All</a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Student</th><th>Fee Type</th><th>Amount Due</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold" style="font-size:.875rem;">{{ p.student.get_full_name }}</div>
+                            <small class="text-muted">{{ p.student.roll_number }}</small>
+                        </td>
+                        <td style="font-size:.875rem;">{{ p.fee_structure.name|default:"Fee" }}</td>
+                        <td>₹{{ p.amount_due }}</td>
+                        <td>₹{{ p.amount_paid }}</td>
+                        <td class="{% if p.balance > 0 %}text-danger fw-semibold{% else %}text-success{% endif %}">₹{{ p.balance }}</td>
+                        <td style="font-size:.85rem;">{{ p.due_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge {% if p.status == 'paid' %}bg-success{% elif p.status == 'partial' %}bg-warning text-dark{% elif p.status == 'pending' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                {{ p.status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if p.status != 'paid' %}
+                            <a href="{% url 'collect_payment' p.pk %}" class="btn btn-xs btn-outline-success"><i class="fas fa-money-bill-wave"></i> Collect</a>
+                            {% else %}
+                            <span class="text-success" style="font-size:.8rem;"><i class="fas fa-check"></i> Cleared</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No fee records found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<style>.btn-xs{padding:3px 8px;font-size:.75rem;}</style>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}Attendance Report{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-filter me-2"></i>Filter Report</h6></div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Student</label>
+                <select name="student" class="form-select form-select-sm">
+                    <option value="">All Students</option>
+                    {% for s in students %}<option value="{{ s.id }}" {% if student_id == s.id|stringformat:'s' %}selected{% endif %}>{{ s.roll_number }} - {{ s.get_full_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Subject</label>
+                <select name="subject" class="form-select form-select-sm">
+                    <option value="">All Subjects</option>
+                    {% for s in subjects %}<option value="{{ s.id }}" {% if subject_id == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Month</label>
+                <input type="month" name="month" class="form-control form-control-sm" value="{{ month }}">
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-fill">Generate</button>
+                <a href="{% url 'attendance_report' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between">
+                <div><small style="opacity:.7;">Total Classes</small><h2>{{ total }}</h2></div>
+                <i class="fas fa-calendar fa-2x" style="opacity:.2;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between">
+                <div><small style="opacity:.7;">Present</small><h2>{{ present }}</h2></div>
+                <i class="fas fa-check-circle fa-2x" style="opacity:.2;"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card {% if pct >= 75 %}success{% elif pct >= 50 %}accent{% else %}danger{% endif %}">
+            <div class="d-flex justify-content-between">
+                <div><small style="opacity:.7;">Attendance %</small><h2>{{ pct }}%</h2></div>
+                <i class="fas fa-percentage fa-2x" style="opacity:.2;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h6 class="mb-0 fw-bold">Attendance Records</h6></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Status</th><th>Remarks</th></tr></thead>
+                <tbody>
+                    {% for a in attendances %}
+                    <tr>
+                        <td style="font-size:.85rem;">{{ a.date|date:"M d, Y" }}</td>
+                        <td style="font-size:.85rem;">{{ a.student.get_full_name }} <small class="text-muted">({{ a.student.roll_number }})</small></td>
+                        <td style="font-size:.85rem;">{{ a.subject.name }}</td>
+                        <td><span class="badge {% if a.status == 'present' %}bg-success{% elif a.status == 'absent' %}bg-danger{% elif a.status == 'late' %}bg-warning{% else %}bg-secondary{% endif %}">{{ a.status|title }}</span></td>
+                        <td style="font-size:.85rem;">{{ a.remarks|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No records found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

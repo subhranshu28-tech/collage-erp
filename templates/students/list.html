@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Students — College ERP{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+{% block extra_css %}
+<style>
+.student-row { transition: all .2s; cursor:pointer; }
+.student-row:hover { background: linear-gradient(90deg,#f0f4ff,#fff) !important; transform: translateX(3px); }
+.avatar-circle {
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(135deg,var(--primary),var(--primary-light));
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:.85rem;flex-shrink:0;
+    transition:transform .2s;
+}
+.student-row:hover .avatar-circle { transform: scale(1.1) rotate(5deg); }
+.search-bar { border-radius:12px; padding:11px 16px 11px 44px; border:1.5px solid #e2e8f0; font-size:.875rem; transition:all .3s; width:100%; }
+.search-bar:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(30,58,95,.08); outline:none; transform:translateY(-1px); }
+.search-wrap { position:relative; }
+.search-icon { position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.85rem; }
+.filter-chip { border-radius:10px; font-size:.8rem; padding:8px 16px; border:1.5px solid #e2e8f0; background:#fff; font-weight:600; transition:all .2s; cursor:pointer; }
+.filter-chip:hover { border-color:var(--primary); color:var(--primary); }
+.empty-state { text-align:center; padding:60px 20px; }
+.empty-state i { font-size:3rem; opacity:.15; margin-bottom:16px; display:block; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <div>
+            <h6 class="mb-0 fw-bold"><i class="fas fa-user-graduate me-2 text-primary"></i>All Students</h6>
+            <small class="text-muted">{{ students.count }} active students</small>
+        </div>
+        <a href="{% url 'student_add' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Student
+        </a>
+    </div>
+    <div class="card-body border-bottom py-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="search-wrap">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" name="q" class="search-bar" placeholder="Search by name, roll number, email..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="course" class="form-select">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}<option value="{{ c.id }}" {% if course_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill"><i class="fas fa-search me-1"></i>Go</button>
+                    <a href="{% url 'student_list' %}" class="btn btn-outline-secondary btn-sm">✕</a>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">#</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Year / Sem</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr class="student-row" onclick="window.location='{% url 'student_detail' s.pk %}'">
+                        <td><span class="text-muted" style="font-size:.75rem;">{{ forloop.counter }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                {% if s.photo %}
+                                <img src="{{ s.photo.url }}" class="avatar-circle" style="object-fit:cover;border-radius:12px;">
+                                {% else %}
+                                <div class="avatar-circle">{{ s.first_name|first }}</div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold" style="font-size:.875rem;">{{ s.get_full_name }}</div>
+                                    <div style="font-size:.72rem;color:#94a3b8;">{{ s.roll_number }} · {{ s.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size:.85rem;">{{ s.course.name|default:"—" }}</td>
+                        <td>
+                            <span class="badge" style="background:#e8f0fe;color:#1e3a5f;border-radius:8px;">Y{{ s.year }}/S{{ s.semester }}</span>
+                        </td>
+                        <td style="font-size:.85rem;">{{ s.phone }}</td>
+                        <td><span class="badge bg-success" style="border-radius:8px;">Active</span></td>
+                        <td onclick="event.stopPropagation()">
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'student_detail' s.pk %}" class="btn btn-xs btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'student_edit' s.pk %}" class="btn btn-xs btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'report_card' s.pk %}" class="btn btn-xs btn-outline-success" title="Report Card"><i class="fas fa-file-alt"></i></a>
+                                <a href="{% url 'student_delete' s.pk %}" class="btn btn-xs btn-outline-danger" title="Remove"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7">
+                        <div class="empty-state">
+                            <i class="fas fa-user-graduate"></i>
+                            <h6 class="text-muted">No students found</h6>
+                            <p class="text-muted" style="font-size:.85rem;">Try adjusting your search or <a href="{% url 'student_add' %}">add a student</a>.</p>
+                        </div>
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

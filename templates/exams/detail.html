@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block page_title %}Exam Results{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3"><div class="fw-semibold text-muted" style="font-size:.8rem;">EXAM NAME</div><div>{{ exam.name }}</div></div>
+            <div class="col-md-2"><div class="fw-semibold text-muted" style="font-size:.8rem;">TYPE</div><span class="badge bg-info text-dark">{{ exam.get_exam_type_display }}</span></div>
+            <div class="col-md-2"><div class="fw-semibold text-muted" style="font-size:.8rem;">COURSE</div><div>{{ exam.course.name }}</div></div>
+            <div class="col-md-2"><div class="fw-semibold text-muted" style="font-size:.8rem;">DATE</div><div>{{ exam.date|date:"M d, Y" }}</div></div>
+            <div class="col-md-1"><div class="fw-semibold text-muted" style="font-size:.8rem;">TOTAL</div><div>{{ exam.total_marks }}</div></div>
+            <div class="col-md-2 d-flex align-items-center justify-content-end">
+                <a href="{% url 'enter_marks' exam.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-pencil-alt me-1"></i>Enter Marks</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-list me-2"></i>Results ({{ results.count }} entries)</h6></div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Roll No</th><th>Student</th><th>Subject</th><th>Marks</th><th>%</th><th>Grade</th><th>Result</th></tr></thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark">{{ r.student.roll_number }}</span></td>
+                        <td style="font-size:.875rem;">{{ r.student.get_full_name }}</td>
+                        <td style="font-size:.875rem;">{{ r.subject.name }}</td>
+                        <td>{{ r.marks_obtained }}/{{ exam.total_marks }}</td>
+                        <td>{{ r.percentage }}%</td>
+                        <td><span class="badge bg-primary">{{ r.grade }}</span></td>
+                        <td><span class="badge {% if r.is_passed %}bg-success{% else %}bg-danger{% endif %}">{% if r.is_passed %}PASS{% else %}FAIL{% endif %}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No results yet. <a href="{% url 'enter_marks' exam.pk %}">Enter marks</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

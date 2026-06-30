@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Timetable{% endblock %}
+{% block page_title %}Timetable{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4 align-items-end">
+    <div class="col-auto">
+        <a href="{% url 'timetable_add' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Entry</a>
+    </div>
+    <div class="col-md-3">
+        <form method="get" class="d-flex gap-2">
+            <select name="course" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Select Course</option>
+                {% for c in courses %}<option value="{{ c.id }}" {% if selected_course == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+            <select name="semester" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for i in "12345678" %}<option value="{{ i }}" {% if selected_semester == i %}selected{% endif %}>Sem {{ i }}</option>{% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if timetable %}
+<div class="row g-4">
+    {% for day, slots in timetable.items %}
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header" style="background:linear-gradient(135deg,#1e3a5f,#2d5986);color:#fff;">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-calendar-day me-2"></i>{{ day }}</h6>
+            </div>
+            <div class="card-body p-0">
+                {% for slot in slots %}
+                <div class="d-flex align-items-center gap-3 p-3 border-bottom">
+                    <div class="text-center" style="min-width:80px;">
+                        <div class="fw-semibold" style="font-size:.8rem;">{{ slot.start_time|time:"g:i A" }}</div>
+                        <div class="text-muted" style="font-size:.75rem;">{{ slot.end_time|time:"g:i A" }}</div>
+                    </div>
+                    <div class="flex-fill">
+                        <div class="fw-semibold" style="font-size:.875rem;">{{ slot.subject.name }}</div>
+                        <small class="text-muted">
+                            {% if slot.teacher %}{{ slot.teacher.get_full_name }}{% else %}TBA{% endif %}
+                            {% if slot.room %} · Room {{ slot.room }}{% endif %}
+                        </small>
+                    </div>
+                    <span class="badge bg-info text-dark">{{ slot.subject.code }}</span>
+                    <form method="post" action="{% url 'timetable_delete' slot.pk %}" onsubmit="return confirm('Remove this entry?')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-xs btn-outline-danger"><i class="fas fa-times"></i></button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="card-body text-center py-5 text-muted">
+    <i class="fas fa-calendar-alt fa-3x d-block mb-3"></i>
+    <p>{% if selected_course %}No timetable entries yet. <a href="{% url 'timetable_add' %}">Add one!</a>{% else %}Select a course to view timetable.{% endif %}</p>
+</div></div>
+{% endif %}
+<style>.btn-xs{padding:3px 8px;font-size:.75rem;}</style>
+{% endblock %}

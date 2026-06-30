@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Teachers - College ERP{% endblock %}
+{% block page_title %}Teacher Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-chalkboard-teacher me-2 text-primary"></i>All Teachers ({{ teachers.count }})</h6>
+        <a href="{% url 'teacher_add' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Add Teacher</a>
+    </div>
+    <div class="card-body border-bottom">
+        <form method="get" class="row g-2">
+            <div class="col-md-5"><input type="text" name="q" class="form-control form-control-sm" placeholder="Search..." value="{{ query }}"></div>
+            <div class="col-md-4">
+                <select name="dept" class="form-select form-select-sm">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}<option value="{{ d.id }}" {% if dept_filter == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill"><i class="fas fa-search me-1"></i>Search</button>
+                    <a href="{% url 'teacher_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Emp ID</th><th>Teacher</th><th>Department</th><th>Qualification</th><th>Experience</th><th>Phone</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for t in teachers %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark fw-semibold">{{ t.employee_id }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width:32px;height:32px;font-size:.75rem;font-weight:700;">{{ t.first_name|first }}</div>
+                                <div>
+                                    <div class="fw-semibold" style="font-size:.875rem;">{{ t.get_full_name }}</div>
+                                    <small class="text-muted">{{ t.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-size:.875rem;">{{ t.department.name|default:"-" }}</td>
+                        <td style="font-size:.875rem;">{{ t.qualification }}</td>
+                        <td style="font-size:.875rem;">{{ t.experience_years }} yrs</td>
+                        <td style="font-size:.875rem;">{{ t.phone }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'teacher_detail' t.pk %}" class="btn btn-xs btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'teacher_edit' t.pk %}" class="btn btn-xs btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'teacher_delete' t.pk %}" class="btn btn-xs btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No teachers found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<style>.btn-xs{padding:3px 7px;font-size:.75rem;}</style>
+{% endblock %}

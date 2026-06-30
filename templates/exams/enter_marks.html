@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Enter Marks{% endblock %}
+{% block page_title %}Enter Marks — {{ exam.name }}{% endblock %}
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <div class="row g-2 align-items-center">
+            <div class="col"><strong>{{ exam.name }}</strong> · {{ exam.course.name }} · Sem {{ exam.semester }} · {{ exam.date|date:"M d, Y" }}</div>
+            <div class="col-auto"><span class="badge bg-info text-dark">Total: {{ exam.total_marks }}</span> <span class="badge bg-warning text-dark">Passing: {{ exam.passing_marks }}</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0 fw-semibold">Select Subject</h6></div>
+            <div class="list-group list-group-flush">
+                {% for s in subjects %}
+                <a href="?subject={{ s.id }}" class="list-group-item list-group-item-action {% if selected_subject == s.id|stringformat:'s' %}active{% endif %}" style="font-size:.875rem;">
+                    <div>{{ s.name }}</div>
+                    <small>{{ s.code }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted" style="font-size:.85rem;">No subjects for this course/semester</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-9">
+        {% if students %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h6 class="mb-0 fw-bold">Enter Marks ({{ students.count }} students)</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="subject" value="{{ selected_subject }}">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead><tr><th>Roll No</th><th>Student Name</th><th>Marks (out of {{ exam.total_marks }})</th><th>Remarks</th></tr></thead>
+                            <tbody>
+                                {% for s in students %}
+                                <tr>
+                                    <td><input type="hidden" name="student_ids" value="{{ s.id }}">
+                                        <span class="badge bg-light text-dark">{{ s.roll_number }}</span>
+                                    </td>
+                                    <td style="font-size:.875rem;">{{ s.get_full_name }}</td>
+                                    <td>
+                                        <input type="number" name="marks_{{ s.id }}"
+                                            class="form-control form-control-sm marks-input"
+                                            min="0" max="{{ exam.total_marks }}" step="0.5"
+                                            value="{{ existing_results|default_if_none:'' }}"
+                                            style="width:100px;"
+                                            placeholder="—">
+                                    </td>
+                                    <td>
+                                        <input type="text" name="remarks_{{ s.id }}" class="form-control form-control-sm" placeholder="optional" style="width:150px;">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save All Marks</button>
+                    <a href="{% url 'exam_detail' exam.pk %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+        {% elif selected_subject %}
+        <div class="card"><div class="card-body text-center py-5 text-muted"><i class="fas fa-users fa-3x d-block mb-2"></i>No students in this course/semester</div></div>
+        {% else %}
+        <div class="card"><div class="card-body text-center py-5 text-muted"><i class="fas fa-arrow-left fa-2x d-block mb-2"></i>Select a subject to enter marks</div></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

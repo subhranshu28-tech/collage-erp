@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Notice Board{% endblock %}
+{% block page_title %}Notice Board{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 justify-content-end mb-3">
+    <a href="{% url 'notice_add' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Post Notice</a>
+</div>
+<div class="row mb-3">
+    <div class="col">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="?" class="btn btn-sm {% if not priority_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+            <a href="?priority=urgent" class="btn btn-sm {% if priority_filter == 'urgent' %}btn-danger{% else %}btn-outline-danger{% endif %}">🚨 Urgent</a>
+            <a href="?priority=high" class="btn btn-sm {% if priority_filter == 'high' %}btn-warning{% else %}btn-outline-warning{% endif %}">⚠️ High</a>
+            <a href="?priority=medium" class="btn btn-sm {% if priority_filter == 'medium' %}btn-primary{% else %}btn-outline-primary{% endif %}">📢 Medium</a>
+            <a href="?priority=low" class="btn btn-sm {% if priority_filter == 'low' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">ℹ️ Low</a>
+        </div>
+    </div>
+</div>
+<div class="row g-4">
+    {% for notice in notices %}
+    <div class="col-lg-6">
+        <div class="card h-100 priority-{{ notice.priority }}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge {% if notice.priority == 'urgent' %}bg-danger{% elif notice.priority == 'high' %}bg-warning text-dark{% elif notice.priority == 'medium' %}bg-primary{% else %}bg-secondary{% endif %}">
+                        {{ notice.priority|title }}
+                    </span>
+                    <span class="badge bg-light text-dark">{{ notice.get_target_audience_display }}</span>
+                </div>
+                <h6 class="fw-bold">
+                    <a href="{% url 'notice_detail' notice.pk %}" class="text-decoration-none text-dark">{{ notice.title }}</a>
+                </h6>
+                <p class="text-muted" style="font-size:.85rem;">{{ notice.content|truncatechars:120 }}</p>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted"><i class="fas fa-clock me-1"></i>{{ notice.created_at|date:"M d, Y" }}
+                        {% if notice.created_by %} · by {{ notice.created_by.get_full_name|default:notice.created_by.username }}{% endif %}
+                    </small>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'notice_edit' notice.pk %}" class="btn btn-xs btn-outline-warning"><i class="fas fa-edit"></i></a>
+                        <a href="{% url 'notice_delete' notice.pk %}" class="btn btn-xs btn-outline-danger"><i class="fas fa-trash"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted">
+        <i class="fas fa-bullhorn fa-3x d-block mb-3"></i>
+        <p>No notices yet. <a href="{% url 'notice_add' %}">Post the first one!</a></p>
+    </div>
+    {% endfor %}
+</div>
+<style>.btn-xs{padding:3px 8px;font-size:.75rem;}</style>
+{% endblock %}

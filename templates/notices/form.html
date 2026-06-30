@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Notice{% endblock %}
+{% block page_title %}{{ action }} Notice{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card">
+    <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-bullhorn me-2 text-primary"></i>{{ action }} Notice</h6></div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Title *</label>
+                    <input type="text" name="title" class="form-control" value="{{ notice.title|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Priority</label>
+                    <select name="priority" class="form-select">
+                        <option value="low" {% if notice.priority == 'low' %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if notice.priority == 'medium' or not notice %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if notice.priority == 'high' %}selected{% endif %}>High</option>
+                        <option value="urgent" {% if notice.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Target Audience</label>
+                    <select name="target_audience" class="form-select">
+                        <option value="all" {% if notice.target_audience == 'all' or not notice %}selected{% endif %}>All</option>
+                        <option value="students" {% if notice.target_audience == 'students' %}selected{% endif %}>Students Only</option>
+                        <option value="teachers" {% if notice.target_audience == 'teachers' %}selected{% endif %}>Teachers Only</option>
+                        <option value="admin" {% if notice.target_audience == 'admin' %}selected{% endif %}>Admin Only</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Expiry Date</label>
+                    <input type="date" name="expiry_date" class="form-control" value="{{ notice.expiry_date|date:'Y-m-d'|default:'' }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Content *</label>
+                    <textarea name="content" class="form-control" rows="6" required>{{ notice.content|default:'' }}</textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Attachment</label>
+                    <input type="file" name="attachment" class="form-control">
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i>Publish Notice</button>
+                <a href="{% url 'notice_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 justify-content-end mb-3">
+    <a href="{% url 'mark_attendance' %}" class="btn btn-primary btn-sm"><i class="fas fa-check me-1"></i>Mark Attendance</a>
+    <a href="{% url 'attendance_report' %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-chart-bar me-1"></i>Reports</a>
+</div>
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold mb-1" style="font-size:.8rem;">Date</label>
+                <input type="date" name="date" class="form-control form-control-sm" value="{{ date_filter }}">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-semibold mb-1" style="font-size:.8rem;">Subject</label>
+                <select name="subject" class="form-select form-select-sm">
+                    <option value="">All Subjects</option>
+                    {% for s in subjects %}<option value="{{ s.id }}" {% if subject_filter == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Roll No</th><th>Student</th><th>Subject</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for a in attendances %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark">{{ a.student.roll_number }}</span></td>
+                        <td style="font-size:.875rem;">{{ a.student.get_full_name }}</td>
+                        <td style="font-size:.875rem;">{{ a.subject.name }}</td>
+                        <td style="font-size:.875rem;">{{ a.date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge {% if a.status == 'present' %}bg-success{% elif a.status == 'absent' %}bg-danger{% elif a.status == 'late' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ a.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-calendar-times fa-2x d-block mb-2"></i>No attendance records for this date</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

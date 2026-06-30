@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }}{% endblock %}
+{% block page_title %}{{ action }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card">
+    <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-file-alt me-2 text-primary"></i>{{ action }}</h6></div>
+    <div class="card-body">
+        <form method="post">{% csrf_token %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Exam Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Mid Term Exam 2024" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Exam Type *</label>
+                    <select name="exam_type" class="form-select" required>
+                        <option value="midterm">Mid Term</option>
+                        <option value="final">Final Exam</option>
+                        <option value="unit">Unit Test</option>
+                        <option value="practical">Practical</option>
+                        <option value="assignment">Assignment</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Course *</label>
+                    <select name="course" class="form-select" required>
+                        <option value="">Select Course</option>
+                        {% for c in courses %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Semester *</label>
+                    <select name="semester" class="form-select" required>
+                        {% for i in "12345678" %}<option value="{{ i }}">Semester {{ i }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Exam Date *</label>
+                    <input type="date" name="date" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Total Marks</label>
+                    <input type="number" name="total_marks" class="form-control" value="100" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Passing</label>
+                    <input type="number" name="passing_marks" class="form-control" value="40" required>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Exam</button>
+                <a href="{% url 'exam_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div></div>
+{% endblock %}

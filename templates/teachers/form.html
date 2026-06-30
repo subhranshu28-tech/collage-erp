@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Teacher{% endblock %}
+{% block page_title %}{{ action }} Teacher{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-10">
+<div class="card">
+    <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-chalkboard-teacher me-2 text-primary"></i>{{ action }} Teacher</h6></div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Employee ID *</label>
+                    <input type="text" name="employee_id" class="form-control" value="{{ teacher.employee_id|default:'' }}" required {% if action == 'Edit' %}readonly{% endif %}>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">First Name *</label>
+                    <input type="text" name="first_name" class="form-control" value="{{ teacher.first_name|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Last Name *</label>
+                    <input type="text" name="last_name" class="form-control" value="{{ teacher.last_name|default:'' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email *</label>
+                    <input type="email" name="email" class="form-control" value="{{ teacher.email|default:'' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Phone *</label>
+                    <input type="text" name="phone" class="form-control" value="{{ teacher.phone|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Gender *</label>
+                    <select name="gender" class="form-select" required>
+                        <option value="">Select</option>
+                        <option value="M" {% if teacher.gender == 'M' %}selected{% endif %}>Male</option>
+                        <option value="F" {% if teacher.gender == 'F' %}selected{% endif %}>Female</option>
+                        <option value="O" {% if teacher.gender == 'O' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Date of Birth *</label>
+                    <input type="date" name="date_of_birth" class="form-control" value="{{ teacher.date_of_birth|date:'Y-m-d'|default:'' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Department</label>
+                    <select name="department" class="form-select">
+                        <option value="">Select Department</option>
+                        {% for d in departments %}<option value="{{ d.id }}" {% if teacher.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Qualification</label>
+                    <input type="text" name="qualification" class="form-control" value="{{ teacher.qualification|default:'' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Experience (Years)</label>
+                    <input type="number" name="experience_years" class="form-control" value="{{ teacher.experience_years|default:'0' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Salary</label>
+                    <input type="number" name="salary" class="form-control" value="{{ teacher.salary|default:'0' }}" step="0.01">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Address *</label>
+                    <textarea name="address" class="form-control" rows="2" required>{{ teacher.address|default:'' }}</textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Subjects</label>
+                    <select name="subjects" class="form-select" multiple size="5">
+                        {% for s in subjects %}
+                        <option value="{{ s.id }}" {% if s in teacher.subjects.all %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                </div>
+                {% if action == 'Add' %}
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Default: teacher@123">
+                </div>
+                {% endif %}
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Photo</label>
+                    <input type="file" name="photo" class="form-control" accept="image/*">
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Teacher</button>
+                <a href="{% url 'teacher_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div></div>
+{% endblock %}

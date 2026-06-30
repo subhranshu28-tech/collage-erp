@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }}{% endblock %}
+{% block page_title %}{{ action }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card">
+    <div class="card-header"><h6 class="mb-0 fw-bold"><i class="fas fa-book me-2 text-primary"></i>{{ action }}</h6></div>
+    <div class="card-body">
+        <form method="post">{% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Course Name *</label>
+                    <input type="text" name="name" class="form-control" value="{{ course.name|default:'' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Course Code *</label>
+                    <input type="text" name="code" class="form-control" value="{{ course.code|default:'' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Department</label>
+                    <select name="department" class="form-select">
+                        <option value="">Select Department</option>
+                        {% for d in departments %}<option value="{{ d.id }}" {% if course.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Duration (Years)</label>
+                    <input type="number" name="duration_years" class="form-control" value="{{ course.duration_years|default:'3' }}" min="1" max="6">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea name="description" class="form-control" rows="3">{{ course.description|default:'' }}</textarea>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save</button>
+                <a href="{% url 'course_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</div></div>
+{% endblock %}

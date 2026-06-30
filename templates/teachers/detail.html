@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ teacher.get_full_name }}{% endblock %}
+{% block page_title %}Teacher Profile{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width:100px;height:100px;font-size:2.5rem;font-weight:700;">{{ teacher.first_name|first }}</div>
+                <h5 class="fw-bold mb-1">{{ teacher.get_full_name }}</h5>
+                <p class="text-muted mb-2" style="font-size:.875rem;">{{ teacher.employee_id }}</p>
+                <span class="badge bg-success">{{ teacher.department.name|default:"No Department" }}</span>
+                <hr>
+                <div class="text-start" style="font-size:.85rem;">
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-envelope text-muted" style="width:16px"></i>{{ teacher.email }}</div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-phone text-muted" style="width:16px"></i>{{ teacher.phone }}</div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-graduation-cap text-muted" style="width:16px"></i>{{ teacher.qualification }}</div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-briefcase text-muted" style="width:16px"></i>{{ teacher.experience_years }} Years Experience</div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fas fa-rupee-sign text-muted" style="width:16px"></i>₹{{ teacher.salary }}/month</div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{% url 'teacher_edit' teacher.pk %}" class="btn btn-primary btn-sm flex-fill"><i class="fas fa-edit me-1"></i>Edit</a>
+                    <a href="{% url 'teacher_delete' teacher.pk %}" class="btn btn-danger btn-sm flex-fill"><i class="fas fa-trash me-1"></i>Remove</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0 fw-bold">Subjects Taught</h6></div>
+            <div class="card-body">
+                {% for s in teacher.subjects.all %}
+                <span class="badge bg-primary me-1 mb-1 py-2 px-3">{{ s.code }} - {{ s.name }}</span>
+                {% empty %}<p class="text-muted">No subjects assigned</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
