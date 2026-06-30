@@ -18,7 +18,7 @@ INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
-    'django.contrib.sessions',
+    'django.contrib.session'django.middleware.security.SecurityMiddlewars',
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'core',
